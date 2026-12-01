@@ -1,0 +1,8 @@
+DOURADO STUDIO + MAIA — pacote de desenvolvimento
+1. Extraia este ZIP em uma pasta nova, por exemplo Documentos\DouradoStudio.
+2. Abra a pasta no Claude Code (ou PowerShell: cd para a pasta e execute claude, se instalado).
+3. Envie: Leia LEIA_PRIMEIRO.txt, PROMPT_MESTRE.md, ARQUITETURA.md e ROADMAP.md. Execute a fase 1 agora, seguindo as skills relevantes de .claude/skills. Não entregue apenas planejamento. Registre STATUS.md e valide os testes antes de avançar. Preserve meus arquivos existentes e não use serviços pagos sem autorização.
+4. Ao retomar: Leia STATUS.md e continue da próxima tarefa pendente, sem reconstruir o que já funciona.
+Este pacote contém especificações, não um .exe. O caminho e a interface do Cortador Automático serão verificados pelo Claude no seu PC. Credenciais e modelos não estão incluídos.
+
+REVISÃO 2: leia também DESIGN_E_SKILLS.md; é a direção visual mais recente e contém o caminho da biblioteca de skills do usuário. Referências 01–04 em referencias/.
