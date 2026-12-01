@@ -12,6 +12,17 @@ beforeEach(async () => { dir = mkdtempSync(path.join(tmpdir(), 'ds-test-')); ctx
 afterEach(() => { ctx.close(); rmSync(dir, { recursive: true, force: true }) })
 const pal = () => ctx.store.listProjects().find((p) => p.name === 'Palitadas')!
 
+describe('regressão: atualização parcial não apaga campos', () => {
+  it('episódio, projeto e ideia mantêm campos não enviados', () => {
+    const e = ctx.store.createEpisode({ projectId: pal().id, title: 'Parcial', summary: 'resumo', dueDate: '2026-12-01', hours: 3 })
+    ctx.store.updateEpisode({ id: e.id, status: 'producao' })
+    expect(ctx.store.getEpisode(e.id)).toMatchObject({ summary: 'resumo', dueDate: '2026-12-01', hours: 3, status: 'producao', version: 1 })
+    ctx.store.updateProject({ id: pal().id, goals: 'meta' })
+    expect(pal()).toMatchObject({ niche: 'Histórias bíblicas e históricas', goals: 'meta' })
+    expect(pal().platforms.length).toBe(3)
+  })
+})
+
 describe('primeira execução', () => {
   it('cria os 4 projetos e os perfis próprios informados', () => {
     expect(ctx.store.listProjects().map((p) => p.name).sort()).toEqual(['DouradoVerse', 'Mini Architekt', 'Ouro Clips', 'Palitadas'])

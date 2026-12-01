@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { EPISODE_STATUS, STATUS_LABEL, type Episode, type Project } from '../../../shared/contracts'
 import { call, useData, useToast, Icon, Modal, fmtDay, fmtDate, fmtBytes } from '../lib'
 import type { Nav } from '../App'
+import { ScriptEditor } from '../components/ScriptEditor'
+import { MetadataEditor } from '../components/MetadataEditor'
 
 type Status = (typeof EPISODE_STATUS)[number]
 
@@ -130,7 +132,8 @@ function EpisodeDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const ep = useData(() => call('listEpisodes').then((l) => l.find((e) => e.id === id) ?? null), [id])
   const assets = useData(() => call('listAssets', id), [id])
   const hist = useData(() => call('episodeHistory', id), [id])
-  const [tab, setTab] = useState<'dados' | 'arquivos' | 'historico'>('dados')
+  const [tab, setTab] = useState<'dados' | 'roteiro' | 'metadados' | 'arquivos' | 'historico'>('dados')
+  const projects = useData(() => call('listProjects', true), [])
   const [form, setForm] = useState<Episode | null>(null)
   const [newItem, setNewItem] = useState('')
   const [role, setRole] = useState('video')
@@ -149,11 +152,12 @@ function EpisodeDetail({ id, onClose }: { id: string; onClose: () => void }) {
   }
   const num = (v: string) => (v === '' ? null : Number(v))
 
+  const project = projects.data?.find((p) => p.id === form.projectId)
   return (
-    <Modal title={form.title || 'Episódio'} onClose={onClose}>
+    <Modal title={form.title || 'Episódio'} onClose={onClose} wide>
       <div className="row xs muted" style={{ marginTop: -8, marginBottom: 12 }}>v{form.version} · criado {fmtDate(form.createdAt)} · <span className="mono">{form.id.slice(0, 8)}</span></div>
       <div className="tabs">
-        {(['dados', 'arquivos', 'historico'] as const).map((t) => <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>{t === 'dados' ? 'Dados' : t === 'arquivos' ? `Arquivos (${assets.data?.length ?? 0})` : 'Histórico'}</button>)}
+        {(['dados', 'roteiro', 'metadados', 'arquivos', 'historico'] as const).map((t) => <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>{t === 'dados' ? 'Dados' : t === 'roteiro' ? 'Roteiro' : t === 'metadados' ? 'Metadados' : t === 'arquivos' ? `Arquivos (${assets.data?.length ?? 0})` : 'Histórico'}</button>)}
       </div>
       {tab === 'dados' && (
         <div className="stack">
@@ -192,6 +196,8 @@ function EpisodeDetail({ id, onClose }: { id: string; onClose: () => void }) {
           </div>
         </div>
       )}
+      {tab === 'roteiro' && <ScriptEditor episodeId={id} language={project?.language ?? 'pt-BR'} />}
+      {tab === 'metadados' && <MetadataEditor episodeId={id} platforms={project?.platforms ?? []} />}
       {tab === 'arquivos' && (
         <div className="stack">
           <p className="small muted" style={{ margin: 0 }}>Os arquivos são vinculados por caminho e SHA-256. Nada é copiado nem alterado no disco.</p>

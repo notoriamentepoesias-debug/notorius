@@ -37,10 +37,16 @@ export function MaiaPanel({ width, setWidth, onClose }: { width: number; setWidt
             <li>Arquivos vinculados por caminho e SHA-256</li>
             <li>Busca global (Ctrl+K)</li>
             <li>Backup automático e restauração verificada</li>
+            <li>Ideias, bíblia de personagens, roteiros e metadados</li>
+            <li>Legendas com Whisper local, cortes 9:16 e QA (FFmpeg)</li>
+            <li>Importação de clipes do Cortador</li>
+            <li>Thumbnail Studio (PNG/JPEG, variantes A/B)</li>
+            <li>Calendário e pacote de publicação manual</li>
+            <li>Prompts versionados e Skills Vault com revisão</li>
           </ul>
         </div>
         <div className="small muted">
-          Atalhos: Ctrl+K busca · Ctrl+B menu · Ctrl+M este painel · Ctrl+1…6 páginas
+          Atalhos: Ctrl+K busca · Ctrl+B menu · Ctrl+M este painel · Ctrl+1…9 páginas
         </div>
       </div>
       <div className="maia-input">

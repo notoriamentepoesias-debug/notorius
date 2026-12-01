@@ -1,13 +1,14 @@
 # Dourado Studio + MAIA
 
 App desktop Windows, local-first, para a produtora (Palitadas, DouradoVerse, Mini Architekt, Ouro Clips).
-Versão atual: **0.1.0, Fase 1 (Fundação)**. Veja `STATUS.md` para o que está pronto e o que falta.
+Versão atual: **0.1.0, Fases 1 (Fundação) e 2 (Produção local)**. Veja `STATUS.md` para o que está pronto e o que falta.
 
 ## Usar
 - **Instalador:** `dist\DouradoStudio-Setup-0.1.0.exe` (instala só para o seu usuário).
 - **Portátil:** `dist\DouradoStudio-Portable-0.1.0.exe` (roda sem instalar).
 - Os dados ficam em `%APPDATA%\DouradoStudio\` (`data\dourado.db` e `backups\`), fora da pasta do programa.
-- Atalhos: `Ctrl+K` busca global · `Ctrl+B` recolher menu · `Ctrl+M` painel MAIA · `Ctrl+1…6` páginas.
+- Atalhos: `Ctrl+K` busca global · `Ctrl+B` recolher menu · `Ctrl+M` painel MAIA · `Ctrl+1…9` páginas.
+- Mídia usa o FFmpeg do PATH e, para legendas, o Python + faster-whisper do Cortador Automático (tudo offline; ajuste as pastas em Configurações).
 
 ## Desenvolver
 Requisitos: Node.js 22.13 ou superior (testado com 26.13) e Windows 10. Nenhuma ferramenta de compilação C++ é necessária: o banco usa o `node:sqlite` nativo do Electron.

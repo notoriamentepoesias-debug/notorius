@@ -87,12 +87,18 @@ export const SettingsInput = z.object({
   backupHourlyKeep: z.number().int().min(1).max(200).optional(),
   backupDailyKeep: z.number().int().min(1).max(365).optional(),
   backupMaxMB: z.number().int().min(50).max(1_000_000).optional(),
-  externalBackupDir: z.string().max(1024).nullable().optional()
+  externalBackupDir: z.string().max(1024).nullable().optional(),
+  ffmpegDir: z.string().max(1024).nullable().optional(),
+  cortadorProgramDir: z.string().max(1024).nullable().optional(),
+  cortadorOutputDir: z.string().max(1024).nullable().optional(),
+  whisperThreads: z.number().int().min(1).max(16).optional(),
+  whisperModel: z.enum(["base", "small"]).optional()
 })
 export type Settings = Required<z.infer<typeof SettingsInput>>
 export const DEFAULT_SETTINGS: Settings = {
   timezone: 'America/Sao_Paulo', backupIntervalHours: 1, backupHourlyKeep: 24, backupDailyKeep: 7,
-  backupMaxMB: 2048, externalBackupDir: null
+  backupMaxMB: 2048, externalBackupDir: null,
+  ffmpegDir: null, cortadorProgramDir: null, cortadorOutputDir: null, whisperThreads: 4, whisperModel: "small"
 }
 
 // Tipos de saída
@@ -118,3 +124,13 @@ export interface BackupPreview { file: string; ok: boolean; integrity: string; c
 export interface EpisodeHistory { at: string; field: string; oldValue: string | null; newValue: string | null }
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string }
+
+/**
+ * Parse de atualização parcial: valida com o schema, mas mantém SOMENTE as chaves enviadas.
+ * (No zod 4, `.partial()` ainda aplica `.default()`, o que apagaria campos não enviados.)
+ */
+export function parsePartial<S extends z.ZodTypeAny>(schema: S, input: unknown): z.infer<S> {
+  const parsed = schema.parse(input) as Record<string, unknown>
+  const sent = input && typeof input === 'object' ? new Set(Object.keys(input as object)) : new Set<string>()
+  return Object.fromEntries(Object.entries(parsed).filter(([k]) => sent.has(k))) as z.infer<S>
+}

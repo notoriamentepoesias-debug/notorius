@@ -3,7 +3,7 @@ import type { SearchHit } from '../../../shared/contracts'
 import { call } from '../lib'
 import type { Nav } from '../App'
 
-const TYPE_LABEL: Record<string, string> = { project: 'Projeto', profile: 'Perfil', episode: 'Episódio', asset: 'Arquivo' }
+const TYPE_LABEL: Record<string, string> = { project: 'Projeto', profile: 'Perfil', episode: 'Episódio', asset: 'Arquivo', idea: 'Ideia', character: 'Personagem', prompt: 'Prompt', skill: 'Skill' }
 
 export function SearchPalette({ onClose, nav }: { onClose: () => void; nav: Nav }) {
   const [q, setQ] = useState('')
@@ -22,6 +22,8 @@ export function SearchPalette({ onClose, nav }: { onClose: () => void; nav: Nav 
   const open = (h: SearchHit) => {
     if (h.entityType === 'project' || h.entityType === 'profile') nav({ page: 'channels', projectId: h.projectId ?? undefined })
     else if (h.entityType === 'episode') nav({ page: 'episodes', episodeId: h.entityId, projectId: h.projectId ?? undefined })
+    else if (h.entityType === 'idea' || h.entityType === 'character') nav({ page: 'ideas' })
+    else if (h.entityType === 'prompt' || h.entityType === 'skill') nav({ page: 'prompts' })
     else if (h.entityType === 'asset') nav({ page: 'episodes', projectId: h.projectId ?? undefined })
   }
 

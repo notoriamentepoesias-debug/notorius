@@ -66,7 +66,7 @@ function createWindow(show = true) {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
   hardenSession()
-  ctx = new AppContext(app.getPath('userData'))
+  ctx = new AppContext(app.getPath('userData'), { workersDir: app.isPackaged ? path.join(process.resourcesPath, 'workers') : path.join(app.getAppPath(), 'workers') })
   await ctx.backups.init()
   ctx.store.onChange = () => ctx.backups.notifyChange()
   registerIpc(ctx, isTrustedOrigin)
@@ -82,12 +82,15 @@ app.whenReady().then(async () => {
         // captura telas-chave para revisão visual (somente em modo de teste)
         const [ww, hh] = (arg('shot-size') ?? '1366x768').split('x').map(Number)
         w.setContentSize(ww, hh)
-        const pages = ['dashboard', 'channels', 'episodes', 'backups']
+        const errors: string[] = []
+        w.webContents.on('console-message', (e: any) => { if (e.level === 'error') errors.push(e.message) })
+        const pages = await w.webContents.executeJavaScript("[...document.querySelectorAll('nav .nav:not(.future)')].map((b) => b.title.split(' (')[0])") as string[]
         for (let i = 0; i < pages.length; i++) {
-          await w.webContents.executeJavaScript(`document.querySelectorAll('nav .nav')[${i === 3 ? 3 : i}].click()`)
+          await w.webContents.executeJavaScript(`document.querySelectorAll('nav .nav:not(.future)')[${i}].click()`)
           await new Promise((r) => setTimeout(r, 700))
-          writeFileSync(path.join(shot, `${pages[i]}-${ww}.png`), (await w.webContents.capturePage()).toPNG())
+          writeFileSync(path.join(shot, `${String(i + 1).padStart(2, '0')}-${pages[i].normalize('NFD').replace(/[^A-Za-z0-9]+/g, '_')}-${ww}.png`), (await w.webContents.capturePage()).toPNG())
         }
+        writeFileSync(path.join(shot, 'console-errors.json'), JSON.stringify(errors, null, 2))
       }
     } catch (e) {
       result = { ok: false, error: String((e as Error).stack ?? e) }

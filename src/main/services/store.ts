@@ -5,7 +5,7 @@ import type { DB } from '../db/database'
 import { tx } from '../db/database'
 import {
   ProjectInput, ProjectUpdate, ProfileInput, ProfileManualInput, ProfileUpdate, EpisodeInput, EpisodeUpdate,
-  AssetInput, SettingsInput, DEFAULT_SETTINGS,
+  AssetInput, SettingsInput, DEFAULT_SETTINGS, parsePartial,
   type Project, type Profile, type Episode, type Asset, type SearchHit, type AuditEntry, type Settings, type EpisodeHistory
 } from '../../shared/contracts'
 import { parsePlatformUrl } from '../../shared/urls'
@@ -61,6 +61,7 @@ export class Store {
   audit(action: string, entityType: string, entityId: string | null, details: object = {}, actor = 'usuario') {
     this.db.prepare('INSERT INTO audit_log(at, actor, action, entity_type, entity_id, details) VALUES (?,?,?,?,?,?)')
       .run(now(), actor, action, entityType, entityId, JSON.stringify(details))
+    if (actor !== "sistema") this.changed()
   }
   private changed() { try { this.onChange() } catch { /* nunca quebrar a transação */ } }
 
@@ -87,7 +88,7 @@ export class Store {
     return this.getProject(id)!
   }
   updateProject(input: unknown): Project {
-    const u = ProjectUpdate.parse(input)
+    const u = parsePartial(ProjectUpdate, input)
     const cur = this.getProject(u.id)
     if (!cur) throw new Error('Projeto não encontrado.')
     const next = { ...cur, ...Object.fromEntries(Object.entries(u).filter(([, v]) => v !== undefined)) } as Project
@@ -198,7 +199,7 @@ export class Store {
     return this.getEpisode(id)!
   }
   updateEpisode(input: unknown): Episode {
-    const u = EpisodeUpdate.parse(input)
+    const u = parsePartial(EpisodeUpdate, input)
     const cur = this.getEpisode(u.id)
     if (!cur) throw new Error('Episódio não encontrado.')
     const t = now()

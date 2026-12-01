@@ -43,6 +43,16 @@ export function SettingsPage() {
             <span className="hint">Ex.: HD externo ou pendrive. Manuais nunca são apagados pelo limite de disco.</span>
           </label>
         </section>
+        <section className="card stack">
+          <h2>Mídia e legendas</h2>
+          <label className="field">Pasta do FFmpeg (opcional)<input className="input mono" value={f.ffmpegDir ?? ''} placeholder="Detectar automaticamente (PATH ou Cortador)" onChange={(e) => setF({ ...f, ffmpegDir: e.target.value.trim() || null })} /></label>
+          <label className="field">Pasta de saída do Cortador (opcional)<input className="input mono" value={f.cortadorOutputDir ?? ''} placeholder="D:\CortadorAutomatico\saida\cortes" onChange={(e) => setF({ ...f, cortadorOutputDir: e.target.value.trim() || null })} /></label>
+          <div className="form-grid">
+            <label className="field">Modelo Whisper<select className="input" value={f.whisperModel} onChange={(e) => setF({ ...f, whisperModel: e.target.value as 'base' | 'small' })}><option value="base">base (mais rápido)</option><option value="small">small (mais preciso)</option></select></label>
+            <label className="field">Threads da transcrição<input type="number" min={1} max={16} className="input" value={f.whisperThreads} onChange={n('whisperThreads')} /></label>
+          </div>
+          <span className="hint">Tudo roda no seu PC. Nada é baixado automaticamente.</span>
+        </section>
         <section className="card stack small">
           <h2>Diagnóstico</h2>
           <div><span className="muted">Versão: </span>{info.data?.version}</div>

@@ -59,6 +59,15 @@
     "npmRebuild": false,
     "portable": {
       "artifactName": "DouradoStudio-Portable-${version}.${ext}"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "workers",
+        "to": "workers",
+        "filter": [
+          "*.py"
+        ]
+      }
+    ]
   }
 }
